@@ -41,6 +41,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -52,7 +53,8 @@ private data class Route(val Tab: Page, val Name: String, val Path: String?)
 fun AppRoot() {
     val Context = LocalContext.current
     val Prefs = remember { Store(Context.applicationContext) }
-    Lang.Code = Prefs.Language.Value
+    val Device = LocalConfiguration.current.locales[0].language
+    Lang.Code = if (Prefs.Language.Value != "System") Prefs.Language.Value else if (Device == "in" || Device == "id") "Indonesia" else "English"
     val SystemDark = isSystemInDarkTheme()
     val Dark = when (Prefs.Theme.Value) {
         "Light" -> false
@@ -85,7 +87,7 @@ fun AppRoot() {
         }
     }
 
-    AppTheme(Dark) {
+    AppTheme(Dark, Prefs.Typeface.Value == "System") {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Liquid()
             Box(Modifier.safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {

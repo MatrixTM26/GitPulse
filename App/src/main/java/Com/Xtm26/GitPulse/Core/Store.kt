@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.font.Font
 
 enum class ThemeMode {
     System, Light, Dark
@@ -35,6 +36,7 @@ class Store(Context: Context) {
     val Theme = Preference(Source, "Theme", ThemeMode.System.name)
     val User = Preference(Source, "Username", "")
     val Language = Preference(Source, "Language", "English")
+    val Typeface = Preference(Source, "Font", "GitPulse")
     val Guest = Preference(Source, "Guest", "")
     val Token = Secret(Preference(Source, "Vault", ""))
     val Active get() = Token.Value.isNotEmpty() || Guest.Value.isNotEmpty()

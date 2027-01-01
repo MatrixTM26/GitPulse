@@ -16,13 +16,17 @@ import androidx.compose.ui.text.font.FontWeight
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
-fun AppTheme(Dark: Boolean, Content: @Composable () -> Unit) {
+fun AppTheme(Dark: Boolean, Plain: Boolean, Content: @Composable () -> Unit) {
     val Assets = LocalContext.current.assets
     fun Load(File: String, Weight: Int) = FontFamily(
         Font("Fonts/$File.ttf", Assets, FontWeight(Weight), variationSettings = FontVariation.Settings(FontVariation.weight(Weight)))
     )
-    val Display = remember { Load("Tourney", 700) }
-    val Mono = remember { Load("JetBrainsMono", 400) }
+    val Display = remember(Plain) {
+        if (Plain) FontFamily.Default else Load("Tourney", 700)
+    }
+    val Mono = remember(Plain) {
+        if (Plain) FontFamily.Default else Load("JetBrainsMono", 400)
+    }
 
     @Composable
     fun Tone(Light: Long, Night: Long) = animateColorAsState(Color(if (Dark) Night else Light), tween(500), label = "Tone").value

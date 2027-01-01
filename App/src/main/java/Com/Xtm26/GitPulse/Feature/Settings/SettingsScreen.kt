@@ -17,6 +17,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -40,8 +42,13 @@ fun SettingsScreen(Prefs: Store) {
                 Next -> Prefs.Theme.Value = Next
             }
         }
+        if (Show("Font")) Section("Font") {
+            Segmented(listOf("System", "GitPulse"), Prefs.Typeface.Value) {
+                Next -> Prefs.Typeface.Value = Next
+            }
+        }
         if (Show("Language")) Section("Language") {
-            Segmented(listOf("English", "Indonesia"), Prefs.Language.Value) {
+            Segmented(listOf("System", "English", "Indonesia"), Prefs.Language.Value) {
                 Next -> Prefs.Language.Value = Next
             }
         }
