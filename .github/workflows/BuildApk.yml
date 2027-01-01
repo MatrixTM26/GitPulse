@@ -22,7 +22,7 @@ jobs:
               with:
                   gradle-version: 8.11.1
             - run: gradle :App:assembleRelease
-            - uses: actions/upload-artifact@v6
+            - uses: actions/upload-artifact@v7
               with:
                   name: GitPulseApk
                   path: App/build/outputs/apk/release/*.apk
