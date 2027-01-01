@@ -1,5 +1,7 @@
 package Com.Xtm26.GitPulse.Data.Remote
 
+import Com.Xtm26.GitPulse.BuildConfig
+import Com.Xtm26.GitPulse.Core.Auth
 import Com.Xtm26.GitPulse.Core.Syntax
 import Com.Xtm26.GitPulse.Core.Word
 import Com.Xtm26.GitPulse.Data.Model.Insight
@@ -13,7 +15,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -115,23 +116,13 @@ object GitHubClient {
         return JSONObject(Request(Contents(Name, Path), Token, Method = "PUT", Body = Body.toString())).getJSONObject("content").getString("sha")
     }
 
-    suspend fun Login(Client: String, OnCode: (String, String) -> Unit): String {
-        val Begin = JSONObject().put("client_id", Client).put("scope", "repo notifications read:user")
-        val Start = JSONObject(Request("https://github.com/login/device/code", "", "application/json", "POST", Begin.toString()))
-        OnCode(Start.getString("user_code"), Start.getString("verification_uri"))
-        val Body = JSONObject().put("client_id", Client).put("device_code", Start.getString("device_code"))
-            .put("grant_type", "urn:ietf:params:oauth:grant-type:device_code").toString()
-        val End = System.currentTimeMillis() + Start.getLong("expires_in") * 1000
-        var Wait = Start.getLong("interval")
-        while (System.currentTimeMillis() < End) {
-            delay(Wait * 1000)
-            val Reply = runCatching { JSONObject(Request("https://github.com/login/oauth/access_token", "", "application/json", "POST", Body)) }.getOrNull() ?: continue
-            val Token = Reply.optString("access_token")
-            if (Token.isNotEmpty()) return Token
-            val Problem = Reply.optString("error")
-            if (Problem == "slow_down") Wait += 5 else if (Problem != "authorization_pending") break
+    suspend fun Exchange(Code: String, Verifier: String): String {
+        val Body = JSONObject().put("client_id", BuildConfig.ClientId).put("client_secret", BuildConfig.ClientSecret)
+            .put("code", Code).put("redirect_uri", Auth.Redirect).put("code_verifier", Verifier)
+        val Reply = JSONObject(Request("https://github.com/login/oauth/access_token", "", "application/json", "POST", Body.toString()))
+        return Reply.optString("access_token").ifEmpty {
+            throw IOException(Reply.optString("error_description", Word.Failed.Say))
         }
-        throw IOException(Word.Failed.Say)
     }
 
     suspend fun FetchViewer(Token: String) = JSONObject(Request("user", Token)).getString("login")

@@ -23,6 +23,9 @@ jobs:
               with:
                   gradle-version: 9.6.0
             - run: gradle :App:assembleRelease
+              env:
+                  ClientId: ${{ secrets.OAuthClientId }}
+                  ClientSecret: ${{ secrets.OAuthClientSecret }}
             - uses: actions/upload-artifact@v6
               with:
                   name: GitPulseApk

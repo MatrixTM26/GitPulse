@@ -16,6 +16,8 @@ android {
         targetSdk = 35
         versionCode = 4
         versionName = "4.0"
+        buildConfigField("String", "ClientId", "\"${System.getenv("ClientId").orEmpty()}\"")
+        buildConfigField("String", "ClientSecret", "\"${System.getenv("ClientSecret").orEmpty()}\"")
     }
     buildTypes {
         release {
@@ -29,7 +31,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true
+        buildConfig = true }
     lint { checkReleaseBuilds = false }
 }
 

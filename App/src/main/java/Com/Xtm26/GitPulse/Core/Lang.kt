@@ -10,6 +10,9 @@ object Lang {
 }
 
 enum class Word(private val English: String, private val Indonesian: String) {
+    Paste("Paste token and sign in", "Tempel token lalu masuk"),
+    NoToken("Copy the token on GitHub first.", "Salin dulu token di GitHub."),
+    Hint("On GitHub, tap Generate token, copy it, then come back.", "Di GitHub, tekan Generate token, salin, lalu kembali ke sini."),
     Guest("Continue as guest", "Lanjut sebagai tamu"),
     NoClient("Sign-in is not configured in this build.", "Login belum diatur di build ini."),
     SignIn("Sign in with GitHub", "Masuk dengan GitHub"),

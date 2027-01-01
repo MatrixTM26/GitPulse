@@ -37,6 +37,7 @@ class Store(Context: Context) {
     val User = Preference(Source, "Username", "")
     val Language = Preference(Source, "Language", "English")
     val Typeface = Preference(Source, "Font", "GitPulse")
+    val Pending = Preference(Source, "Pending", "")
     val Guest = Preference(Source, "Guest", "")
     val Token = Secret(Preference(Source, "Vault", ""))
     val Active get() = Token.Value.isNotEmpty() || Guest.Value.isNotEmpty()
