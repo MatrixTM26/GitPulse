@@ -19,22 +19,18 @@ The APK is signed with a debug key that can differ between builds, so uninstall 
 
 ## Sign in
 
-1. On GitHub open **Settings → Developer settings → OAuth Apps → New OAuth App**.
-2. Enable **Device Flow** and copy the **Client ID**.
-3. In GitPulse open **Settings**, paste the Client ID and tap **Sign in with GitHub**.
-
-Stats, Inbox and editing require sign-in.
+Developer, once: create a GitHub OAuth App with **Device Flow** enabled and put its Client ID in `ClientId` in `strings.xml`. Users then tap **Sign in with GitHub** or **Continue as guest**.
 
 ## Permissions and security
 
 | Scope | Used for |
 |---|---|
-| `public_repo` | Committing edits to public repositories |
+| `repo` | Reading and changing your repositories |
 | `notifications` | Inbox |
 | `read:user` | Profile and statistics |
 
 - No client secret is stored in the app.
-- The access token is kept unencrypted in app-private storage, and app backup is disabled.
+- The access token is encrypted with Android Keystore, and app backup is disabled.
 - Commits go directly to the default branch.
 
 ## Project structure

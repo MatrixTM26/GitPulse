@@ -116,7 +116,7 @@ object GitHubClient {
     }
 
     suspend fun Login(Client: String, OnCode: (String, String) -> Unit): String {
-        val Begin = JSONObject().put("client_id", Client).put("scope", "public_repo notifications read:user")
+        val Begin = JSONObject().put("client_id", Client).put("scope", "repo notifications read:user")
         val Start = JSONObject(Request("https://github.com/login/device/code", "", "application/json", "POST", Begin.toString()))
         OnCode(Start.getString("user_code"), Start.getString("verification_uri"))
         val Body = JSONObject().put("client_id", Client).put("device_code", Start.getString("device_code"))
@@ -135,6 +135,30 @@ object GitHubClient {
     }
 
     suspend fun FetchViewer(Token: String) = JSONObject(Request("user", Token)).getString("login")
+
+    suspend fun Upload(Name: String, Path: String, Token: String, Bytes: ByteArray) {
+        val Body = JSONObject().put("message", "Add $Path").put("content", Base64.encodeToString(Bytes, Base64.NO_WRAP))
+        Request(Contents(Name, Path), Token, Method = "PUT", Body = Body.toString())
+    }
+
+    suspend fun Delete(Name: String, Path: String, Token: String, Sha: String) {
+        val Body = JSONObject().put("message", "Delete $Path").put("sha", Sha)
+        Request(Contents(Name, Path), Token, Method = "DELETE", Body = Body.toString())
+    }
+
+    suspend fun FetchIssues(Name: String, Token: String) =
+        JSONArray(Request("repos/${Check(Name)}/issues?per_page=30", Token)).Objects().map { Issue ->
+            val Number = Issue.getInt("number")
+            Item(Issue.getString("title"), "#$Number", Issue.getString("updated_at"), "$Number")
+        }
+
+    suspend fun CreateIssue(Name: String, Token: String, Title: String) {
+        Request("repos/${Check(Name)}/issues", Token, Method = "POST", Body = JSONObject().put("title", Title).toString())
+    }
+
+    suspend fun CloseIssue(Name: String, Token: String, Number: String) {
+        Request("repos/${Check(Name)}/issues/$Number", Token, Method = "PATCH", Body = JSONObject().put("state", "closed").toString())
+    }
 
     private fun Contents(Name: String, Path: String): String {
         require(".." !in Path.split('/')) {

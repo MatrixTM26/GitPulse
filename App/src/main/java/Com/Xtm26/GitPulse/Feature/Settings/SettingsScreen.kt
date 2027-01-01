@@ -3,78 +3,62 @@ package Com.Xtm26.GitPulse.Feature.Settings
 import Com.Xtm26.GitPulse.Core.Store
 import Com.Xtm26.GitPulse.Core.ThemeMode
 import Com.Xtm26.GitPulse.Core.Word
-import Com.Xtm26.GitPulse.Data.Remote.GitHubClient
-import Com.Xtm26.GitPulse.Feature.About.AboutScreen
+import Com.Xtm26.GitPulse.R
+import Com.Xtm26.GitPulse.Ui.Components.Browse
+import Com.Xtm26.GitPulse.Ui.Components.Section
+import Com.Xtm26.GitPulse.Ui.Components.Segmented
 import android.content.Context
-import android.net.Uri
-import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(Prefs: Store, OnWeb: (String) -> Unit) {
+fun SettingsScreen(Prefs: Store) {
     val Context = LocalContext.current
-    val Clipboard = LocalClipboardManager.current
-    val Scope = rememberCoroutineScope()
-    var Link by remember { mutableStateOf("") }
-    var Status by remember { mutableStateOf("") }
-    var Busy by remember { mutableStateOf(false) }
-    val Open = { CustomTabsIntent.Builder().build().launchUrl(Context, Uri.parse(Link)) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        if (Prefs.Token.Value.isBlank()) {
-            OutlinedTextField(Prefs.Client.Value, { Next -> Prefs.Client.Value = Next.trim() }, Modifier.fillMaxWidth(), label = { Text("OAuth Client ID") }, singleLine = true)
-            Button(
-                onClick = {
-                    Busy = true
-                    Scope.launch {
-                        runCatching {
-                            val Token = GitHubClient.Login(Prefs.Client.Value) { Code, Url ->
-                                Clipboard.setText(AnnotatedString(Code))
-                                Status = "$Code\n${Word.EnterCode.Say}"
-                                Link = Url
-                            }
-                            Prefs.User.Value = GitHubClient.FetchViewer(Token)
-                            Prefs.Token.Value = Token
-                        }.onFailure { Problem -> Status = Problem.message.orEmpty() }
-                        Link = ""
-                        Busy = false
-                    }
-                },
-                enabled = !Busy && Prefs.Client.Value.isNotBlank()
-            ) {
-                Text(Word.SignIn.Say)
-            }
-            Text(Status, style = MaterialTheme.typography.titleMedium)
-            if (Link.isNotEmpty()) FilledTonalButton({ Open() }) {
-                Text(Word.OpenGitHub.Say)
-            }
-        } else {
-            Text("@${Prefs.User.Value}", style = MaterialTheme.typography.titleLarge)
-            FilledTonalButton({ Prefs.Token.Value = "" }) {
+    val Email = stringResource(R.string.ContactEmail)
+    var Query by rememberSaveable { mutableStateOf("") }
+    fun Show(Keys: String) = Keys.contains(Query.trim(), ignoreCase = true)
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(Query, { Next -> Query = Next }, Modifier.fillMaxWidth(), placeholder = { Text("Search settings") }, singleLine = true)
+        if (Show("Account logout")) Section("Account") {
+            if (Prefs.Token.Value.isNotEmpty()) Text("@${Prefs.User.Value}")
+            else OutlinedTextField(Prefs.User.Value, { Next -> Prefs.User.Value = Next.trim() }, Modifier.fillMaxWidth(), label = { Text("Guest profile") }, singleLine = true)
+            OutlinedButton({ Prefs.Logout() }, Modifier.fillMaxWidth(), shape = RoundedCornerShape(6.dp)) {
                 Text(Word.SignOut.Say)
             }
         }
-        Text("Theme", style = MaterialTheme.typography.titleLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ThemeMode.entries.forEach { Mode ->
-                FilterChip(Prefs.Theme.Value == Mode.name, { Prefs.Theme.Value = Mode.name }, { Text(Mode.name) })
+        if (Show("Appearance theme")) Section("Appearance") {
+            Segmented(ThemeMode.entries.map { Mode -> Mode.name }, Prefs.Theme.Value) {
+                Next -> Prefs.Theme.Value = Next
             }
         }
-        Text("Language", style = MaterialTheme.typography.titleLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("English", "Indonesia").forEach { Choice ->
-                FilterChip(Prefs.Language.Value == Choice, { Prefs.Language.Value = Choice }, { Text(Choice) })
+        if (Show("Language")) Section("Language") {
+            Segmented(listOf("English", "Indonesia"), Prefs.Language.Value) {
+                Next -> Prefs.Language.Value = Next
             }
         }
-        AboutScreen(OnWeb)
+        if (Show("Privacy security")) Section("Privacy & security", false) {
+            Text("The token is encrypted with Android Keystore and removed on sign out. The app talks only to GitHub and has no analytics.")
+        }
+        if (Show("About portfolio contact")) Section("About") {
+            Text("GitPulse 4.0 · Teuku Maulana")
+            TextButton({ Browse(Context, "https://xtm26.vercel.app") }) {
+                Text("Portfolio")
+            }
+            TextButton({ Browse(Context, "https://github.com/MatrixTM26") }) {
+                Text("GitHub")
+            }
+            if (Email.isNotEmpty()) TextButton({ Browse(Context, "mailto:$Email") }) {
+                Text("Email")
+            }
+        }
     }
 }

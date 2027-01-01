@@ -1,5 +1,6 @@
 package Com.Xtm26.GitPulse.Core
 
+import Com.Xtm26.GitPulse.Ui.Components.Browse
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,6 +10,8 @@ object Lang {
 }
 
 enum class Word(private val English: String, private val Indonesian: String) {
+    Guest("Continue as guest", "Lanjut sebagai tamu"),
+    NoClient("Sign-in is not configured in this build.", "Login belum diatur di build ini."),
     SignIn("Sign in with GitHub", "Masuk dengan GitHub"),
     SignOut("Sign out", "Keluar"),
     EnterCode("Code copied. Paste it on GitHub.", "Kode disalin. Tempel di GitHub."),

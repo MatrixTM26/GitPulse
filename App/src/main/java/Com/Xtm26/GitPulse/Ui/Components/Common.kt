@@ -21,10 +21,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,7 +30,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 
@@ -71,7 +66,7 @@ fun ItemCard(Entry: Item, OnClick: () -> Unit) {
             scaleY = Scale
         },
         interactionSource = Touch,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(6.dp),
         colors = CardDefaults.cardColors(containerColor = Colors.surface.copy(alpha = 0.85f)),
         border = BorderStroke(1.dp, Colors.outlineVariant)
     ) {
@@ -131,21 +126,4 @@ fun Stat(Label: String, Value: Int) {
         Text("$Value", style = MaterialTheme.typography.headlineMedium)
         Text(Label, style = MaterialTheme.typography.bodySmall)
     }
-}
-
-@Composable
-fun Composer(Value: String, OnChange: (String) -> Unit, OnSubmit: () -> Unit) {
-    OutlinedTextField(
-        value = Value,
-        onValueChange = OnChange,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-        placeholder = { Text("Username") },
-        singleLine = true,
-        shape = RoundedCornerShape(28.dp),
-        trailingIcon = { FilledIconButton(OnSubmit) {
-            Icon(Icons.Outlined.ArrowUpward, "Search")
-        } },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { OnSubmit() })
-    )
 }

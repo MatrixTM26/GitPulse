@@ -39,13 +39,13 @@ enum class Page(val Symbol: ImageVector) {
 @Composable
 fun Dock(Selected: Page, Style: Modifier, OnSelect: (Page) -> Unit) {
     val Colors = MaterialTheme.colorScheme
-    Surface(Style, RoundedCornerShape(28.dp), Colors.surface.copy(alpha = 0.94f), shadowElevation = 14.dp, border = BorderStroke(1.dp, Colors.outlineVariant)) {
+    Surface(Style, RoundedCornerShape(10.dp), Colors.surface.copy(alpha = 0.94f), shadowElevation = 14.dp, border = BorderStroke(1.dp, Colors.outlineVariant)) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp).height(68.dp), verticalAlignment = Alignment.Bottom) {
             Page.entries.forEach { Entry ->
                 val Active = Entry == Selected
                 val Width by animateDpAsState(if (Active) 56.dp else 42.dp, spring(0.4f, Spring.StiffnessLow), label = "Magnify")
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.padding(horizontal = 3.dp).size(Width).clip(RoundedCornerShape(16.dp)).background(if (Active) Colors.primary else Colors.surfaceVariant).clickable { OnSelect(Entry) }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.padding(horizontal = 3.dp).size(Width).clip(RoundedCornerShape(8.dp)).background(if (Active) Colors.primary else Colors.surfaceVariant).clickable { OnSelect(Entry) }, contentAlignment = Alignment.Center) {
                         Icon(Entry.Symbol, Entry.name, Modifier.size(Width / 2), if (Active) Colors.onPrimary else Colors.onSurfaceVariant)
                     }
                     Box(Modifier.padding(top = 4.dp).size(4.dp).clip(CircleShape).background(if (Active) Colors.primary else Color.Transparent))

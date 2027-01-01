@@ -5,12 +5,11 @@ import Com.Xtm26.GitPulse.Core.Store
 import Com.Xtm26.GitPulse.Data.Model.Profile
 import Com.Xtm26.GitPulse.Feature.Code.CodeScreen
 import Com.Xtm26.GitPulse.Feature.Detail.DetailScreen
-import Com.Xtm26.GitPulse.Feature.Detail.WebScreen
 import Com.Xtm26.GitPulse.Feature.Feed.FeedScreen
+import Com.Xtm26.GitPulse.Feature.Login.LoginScreen
 import Com.Xtm26.GitPulse.Feature.Profile.ProfileScreen
 import Com.Xtm26.GitPulse.Feature.Settings.SettingsScreen
 import Com.Xtm26.GitPulse.Feature.Stats.StatsScreen
-import Com.Xtm26.GitPulse.Ui.Components.Composer
 import Com.Xtm26.GitPulse.Ui.Components.Dock
 import Com.Xtm26.GitPulse.Ui.Components.Liquid
 import Com.Xtm26.GitPulse.Ui.Components.Page
@@ -47,7 +46,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
-private data class Route(val Tab: Page, val Name: String, val Path: String?, val Url: String)
+private data class Route(val Tab: Page, val Name: String, val Path: String?)
 
 @Composable
 fun AppRoot() {
@@ -63,17 +62,12 @@ fun AppRoot() {
     var Selected by rememberSaveable { mutableStateOf(Page.Activity) }
     var Detail by rememberSaveable { mutableStateOf("") }
     var Path by rememberSaveable { mutableStateOf<String?>(null) }
-    var Web by rememberSaveable { mutableStateOf("") }
-    var Input by rememberSaveable(Prefs.User.Value) {
-        mutableStateOf(Prefs.User.Value)
-    }
     var Reload by remember { mutableIntStateOf(0) }
-    val Nested = Detail.isNotEmpty() || Web.isNotEmpty()
+    val Nested = Detail.isNotEmpty()
 
     fun Back() {
         val Current = Path
         when {
-            Web.isNotEmpty() -> Web = ""
             Current == null -> Detail = ""
             Current.isEmpty() -> Path = null
             else -> Path = Current.substringBeforeLast('/', "")
@@ -95,63 +89,66 @@ fun AppRoot() {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Liquid()
             Box(Modifier.safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
-                Column(Modifier.widthIn(max = 720.dp).fillMaxSize().padding(horizontal = 16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (Nested) IconButton({ Back() }) {
-                            Icon(Icons.Outlined.ArrowBack, "Back")
-                        }
-                        Text(Selected.name, Modifier.weight(1f).padding(vertical = 12.dp), style = MaterialTheme.typography.headlineLarge)
-                        IconButton({ Reload++ }) {
-                            Icon(Icons.Outlined.Refresh, "Refresh")
-                        }
-                        IconButton({ Prefs.Theme.Value = if (Dark) "Light" else "Dark" }) {
-                            AnimatedContent(Dark, transitionSpec = { (scaleIn() + fadeIn()) togetherWith (scaleOut() + fadeOut()) }, label = "Mode") {
-                                Night ->
-                                Icon(if (Night) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, "Theme")
-                            }
-                        }
+                if (!Prefs.Active) {
+                    SideEffect {
+                        Selected = Page.Activity
+                        Detail = ""
+                        Path = null
                     }
-                    AnimatedContent(
-                        Route(Selected, Detail, Path, Web),
-                        Modifier.weight(1f).fillMaxWidth(),
-                        transitionSpec = {
-                            (fadeIn(tween(400)) + scaleIn(spring(0.6f), 0.92f) + slideInVertically(spring(0.7f)) {
-                                Height -> Height / 10
-                            }) togetherWith
-                            (fadeOut(tween(150)) + scaleOut(targetScale = 1.04f))
-                        },
-                        label = "Page"
-                    ) {
-                        Target ->
-                        val Folder = Target.Path
-                        when {
-                            Target.Url.isNotEmpty() -> WebScreen(Target.Url)
-                            Folder != null -> CodeScreen(Target.Name, Folder, Prefs.Token.Value, Reload) {
-                                Next -> Path = Next
+                    LoginScreen(Prefs)
+                } else {
+                    Column(Modifier.widthIn(max = 720.dp).fillMaxSize().padding(horizontal = 16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (Nested) IconButton({ Back() }) {
+                                Icon(Icons.Outlined.ArrowBack, "Back")
                             }
-                            Target.Name.isNotEmpty() -> DetailScreen(Target.Name, Prefs.Token.Value, Reload, { Path = "" }) {
-                                Next -> Web = Next
+                            Text(Selected.name, Modifier.weight(1f).padding(vertical = 12.dp), style = MaterialTheme.typography.headlineLarge)
+                            IconButton({ Reload++ }) {
+                                Icon(Icons.Outlined.Refresh, "Refresh")
                             }
-                            Target.Tab == Page.Profile -> ProfileScreen(Prefs, Reload)
-                            Target.Tab == Page.Stats -> StatsScreen(Prefs, Reload)
-                            Target.Tab == Page.Settings -> SettingsScreen(Prefs) {
-                                Next -> Web = Next
-                            } else -> FeedScreen(Prefs, Target.Tab, Reload) {
-                                Next -> Detail = Next
+                            IconButton({ Prefs.Theme.Value = if (Dark) "Light" else "Dark" }) {
+                                AnimatedContent(Dark, transitionSpec = { (scaleIn() + fadeIn()) togetherWith (scaleOut() + fadeOut()) }, label = "Mode") {
+                                    Night ->
+                                    Icon(if (Night) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, "Theme")
+                                }
                             }
                         }
+                        AnimatedContent(
+                            Route(Selected, Detail, Path),
+                            Modifier.weight(1f).fillMaxWidth(),
+                            transitionSpec = {
+                                (fadeIn(tween(400)) + scaleIn(spring(0.6f), 0.92f) + slideInVertically(spring(0.7f)) {
+                                    Height -> Height / 10
+                                }) togetherWith
+                                (fadeOut(tween(150)) + scaleOut(targetScale = 1.04f))
+                            },
+                            label = "Page"
+                        ) {
+                            Target ->
+                            val Folder = Target.Path
+                            when {
+                                Folder != null -> CodeScreen(Target.Name, Folder, Prefs.Token.Value, Reload) {
+                                    Next -> Path = Next
+                                }
+                                Target.Name.isNotEmpty() -> DetailScreen(Target.Name, Prefs.Token.Value, Reload) {
+                                    Path = ""
+                                }
+                                Target.Tab == Page.Profile -> ProfileScreen(Prefs, Reload)
+                                Target.Tab == Page.Stats -> StatsScreen(Prefs, Reload)
+                                Target.Tab == Page.Settings -> SettingsScreen(Prefs)
+                                else -> FeedScreen(Prefs, Target.Tab, Reload) {
+                                    Next -> Detail = Next
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(104.dp))
                     }
-                    if (!Nested && Selected != Page.Inbox && Selected != Page.Settings) Composer(Input, { Value -> Input = Value }) {
-                        Prefs.User.Value = Input.trim()
-                        Reload++
+                    Dock(Selected, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) {
+                        Next ->
+                        Selected = Next
+                        Detail = ""
+                        Path = null
                     }
-                    if (Web.isEmpty()) Spacer(Modifier.height(104.dp))
-                }
-                if (Web.isEmpty()) Dock(Selected, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) {
-                    Next ->
-                    Selected = Next
-                    Detail = ""
-                    Path = null
                 }
             }
         }

@@ -7,4 +7,6 @@
     <string name="NotFound">UserNotFound</string>
     <string name="RateLimit">RateLimitReached</string>
     <string name="Offline">ConnectionFailed</string>
+    <string name="ClientId" translatable="false"></string>
+    <string name="ContactEmail" translatable="false"></string>
 </resources>

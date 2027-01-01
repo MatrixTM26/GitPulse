@@ -20,11 +20,32 @@ class Preference(private val Source: SharedPreferences, private val Key: String,
     }
 }
 
+class Secret(private val Sealed: Preference) {
+    private var State by mutableStateOf(Vault.Open(Sealed.Value))
+    var Value: String
+    get() = State
+    set(Next) {
+        State = Next
+        Sealed.Value = if (Next.isEmpty()) "" else Vault.Seal(Next)
+    }
+}
+
 class Store(Context: Context) {
     private val Source = Context.getSharedPreferences("Settings", 0)
     val Theme = Preference(Source, "Theme", ThemeMode.System.name)
-    val User = Preference(Source, "Username", "MatrixTM26")
-    val Token = Preference(Source, "Token", "")
-    val Client = Preference(Source, "ClientId", "")
+    val User = Preference(Source, "Username", "")
     val Language = Preference(Source, "Language", "English")
+    val Guest = Preference(Source, "Guest", "")
+    val Token = Secret(Preference(Source, "Vault", ""))
+    val Active get() = Token.Value.isNotEmpty() || Guest.Value.isNotEmpty()
+
+    init {
+        Source.edit().remove("Token").remove("ClientId").apply()
+    }
+
+    fun Logout() {
+        Token.Value = ""
+        Guest.Value = ""
+        User.Value = ""
+    }
 }
