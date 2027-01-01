@@ -1,8 +1,10 @@
 package Com.Xtm26.GitPulse.Feature.Settings
 
 import Com.Xtm26.GitPulse.Core.Store
+import Com.Xtm26.GitPulse.Core.ThemeMode
 import Com.Xtm26.GitPulse.Core.Word
 import Com.Xtm26.GitPulse.Data.Remote.GitHubClient
+import Com.Xtm26.GitPulse.Feature.About.AboutScreen
 import android.content.Context
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
@@ -11,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext

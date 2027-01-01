@@ -2,24 +2,24 @@ name: Feature request
 description: Suggest an improvement to GitPulse
 labels: ["enhancement"]
 body:
-  - type: textarea
-    id: need
-    attributes:
-      label: Problem or user need
-      description: What limitation or user need would this address?
-    validations:
-      required: true
-  - type: textarea
-    id: proposal
-    attributes:
-      label: Proposed change
-      description: Describe the change and its expected benefits.
-    validations:
-      required: true
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
-      description: Mention any alternatives or tradeoffs you considered.
-    validations:
-      required: false
+    - type: textarea
+      id: need
+      attributes:
+          label: Problem or user need
+          description: What limitation or user need would this address?
+      validations:
+          required: true
+    - type: textarea
+      id: proposal
+      attributes:
+          label: Proposed change
+          description: Describe the change and its expected benefits.
+      validations:
+          required: true
+    - type: textarea
+      id: alternatives
+      attributes:
+          label: Alternatives considered
+          description: Mention any alternatives or tradeoffs you considered.
+      validations:
+          required: false

@@ -4,6 +4,7 @@ import Com.Xtm26.GitPulse.Core.Syntax
 import Com.Xtm26.GitPulse.Core.Word
 import Com.Xtm26.GitPulse.Data.Model.Node
 import Com.Xtm26.GitPulse.Data.Remote.GitHubClient
+import Com.Xtm26.GitPulse.Ui.Components.ItemList
 import Com.Xtm26.GitPulse.Ui.Components.Loader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -16,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
