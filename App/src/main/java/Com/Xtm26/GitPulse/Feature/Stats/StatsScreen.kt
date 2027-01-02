@@ -27,7 +27,7 @@ fun StatsScreen(Prefs: Store, Reload: Int) {
     val Token = Prefs.Token.Value
     Loader(listOf(User, Token, Reload), { GitHubClient.FetchInsight(User, Token) }) {
         Report ->
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("${Report.Total} ${Word.Contributions.Say}", style = MaterialTheme.typography.titleLarge)
             Section("Commit graph") {
                 Chart(Report.Weeks)

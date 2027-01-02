@@ -5,6 +5,7 @@ import Com.Xtm26.GitPulse.Core.Store
 import Com.Xtm26.GitPulse.Feature.Code.CodeScreen
 import Com.Xtm26.GitPulse.Feature.Detail.DetailScreen
 import Com.Xtm26.GitPulse.Feature.Feed.FeedScreen
+import Com.Xtm26.GitPulse.Feature.Home.HomeScreen
 import Com.Xtm26.GitPulse.Feature.Login.LoginScreen
 import Com.Xtm26.GitPulse.Feature.Settings.SettingsScreen
 import Com.Xtm26.GitPulse.Feature.Stats.StatsScreen
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
@@ -60,7 +62,7 @@ fun AppRoot() {
         "Dark" -> true
         else -> SystemDark
     }
-    var Selected by rememberSaveable { mutableStateOf(Page.Activity) }
+    var Selected by rememberSaveable { mutableStateOf(Page.Home) }
     var Detail by rememberSaveable { mutableStateOf("") }
     var Path by rememberSaveable { mutableStateOf<String?>(null) }
     var Reload by remember { mutableIntStateOf(0) }
@@ -91,7 +93,7 @@ fun AppRoot() {
             Box(Modifier.safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
                 if (!Prefs.Active) {
                     SideEffect {
-                        Selected = Page.Activity
+                        Selected = Page.Home
                         Detail = ""
                         Path = null
                     }
@@ -136,13 +138,16 @@ fun AppRoot() {
                                     Path = ""
                                 }
                                 Target.Tab == Page.Stats -> StatsScreen(Prefs, Reload)
+                                Target.Tab == Page.Home -> HomeScreen(Prefs, Reload) {
+                                    Next -> Detail = Next
+                                }
                                 Target.Tab == Page.Settings -> SettingsScreen(Prefs)
                                 else -> FeedScreen(Prefs, Target.Tab, Reload) {
                                     Next -> Detail = Next
                                 }
                             }
                         }
-                        Spacer(Modifier.height(64.dp))
+                        if (Path != null) Spacer(Modifier.height(64.dp))
                     }
                     Dock(Selected, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) {
                         Next ->

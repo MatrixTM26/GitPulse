@@ -31,6 +31,7 @@ fun DetailScreen(Name: String, Token: String, Reload: Int, OnBrowse: () -> Unit)
     var Closing by remember { mutableStateOf("") }
     var Status by remember { mutableStateOf("") }
     var Author by remember { mutableStateOf("") }
+    var Rerun by remember { mutableStateOf("") }
 
     fun Act(Task: suspend () -> Unit) {
         Scope.launch {
@@ -42,7 +43,7 @@ fun DetailScreen(Name: String, Token: String, Reload: Int, OnBrowse: () -> Unit)
 
     Loader(listOf(Name, Reload), { GitHubClient.FetchRepo(Name, Token) }) {
         Source ->
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Section(Source.Name) {
                 Text(Source.Description)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -51,6 +52,7 @@ fun DetailScreen(Name: String, Token: String, Reload: Int, OnBrowse: () -> Unit)
                 Button(OnBrowse, Modifier.fillMaxWidth(), shape = RoundedCornerShape(6.dp)) {
                     Text(Word.Browse.Say)
                 }
+                if (Token.isNotEmpty()) RepoActions(Name, Token)
             }
             Section("Issues & pull requests") {
                 if (Token.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -80,7 +82,9 @@ fun DetailScreen(Name: String, Token: String, Reload: Int, OnBrowse: () -> Unit)
                 Loader(listOf(Name, Reload), { GitHubClient.FetchRuns(Name, Token) }) {
                     Runs ->
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Runs.forEach { Run -> ItemCard(Run) {} }
+                        Runs.forEach { Run -> ItemCard(Run) {
+                            if (Token.isNotEmpty()) Rerun = Run.Target
+                        } }
                     }
                 }
             }
@@ -94,6 +98,10 @@ fun DetailScreen(Name: String, Token: String, Reload: Int, OnBrowse: () -> Unit)
                 Markdown(Source.Readme)
             }
         }
+    }
+    if (Rerun.isNotEmpty()) Confirm("Re-run workflow?", { Rerun = "" }) {
+        val Run = Rerun
+        Act { GitHubClient.Send("repos/$Name/actions/runs/$Run/rerun", Token, "POST") }
     }
     if (Closing.isNotEmpty()) Confirm("Close #$Closing?", { Closing = "" }) {
         val Number = Closing

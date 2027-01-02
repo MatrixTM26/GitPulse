@@ -1,14 +1,13 @@
 package Com.Xtm26.GitPulse.Ui.Components
 
-import android.app.Activity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.Settings
@@ -22,7 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 enum class Page(val Symbol: ImageVector) {
-    Activity(Icons.Outlined.Bolt),
+    Home(Icons.Outlined.Home),
     Repos(Icons.Outlined.Folder),
     Stats(Icons.Outlined.QueryStats),
     Inbox(Icons.Outlined.Notifications),
@@ -37,7 +36,7 @@ fun Dock(Selected: Page, Style: Modifier, OnSelect: (Page) -> Unit) {
             Page.entries.forEach { Entry ->
                 val Fill by animateColorAsState(if (Entry == Selected) Colors.onSurface.copy(alpha = 0.14f) else Color.Transparent, label = "Fill")
                 Box(Modifier.size(54.dp, 40.dp).clip(CircleShape).background(Fill).clickable { OnSelect(Entry) }, contentAlignment = Alignment.Center) {
-                    Icon(Entry.Symbol, Entry.name, Modifier.size(22.dp), Colors.onSurface)
+                    Icon(Entry.Symbol, Entry.name, Modifier.size(22.dp), if (Entry == Selected) Color(0xFF32CD32) else Colors.onSurface)
                 }
             }
         }

@@ -10,10 +10,12 @@ import Com.Xtm26.GitPulse.Data.Model.Node
 import Com.Xtm26.GitPulse.Data.Model.Profile
 import Com.Xtm26.GitPulse.Data.Model.Repo
 import android.util.Base64
+import androidx.compose.foundation.lazy.items
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -25,14 +27,51 @@ object GitHubClient {
     suspend fun FetchEvents(User: String, Token: String) =
         JSONArray(Request("users/${Check(User)}/events/public?per_page=50", Token)).Objects().map { Event ->
             val Name = Event.getJSONObject("repo").getString("name")
-            Item(Name, Event.getString("type").removeSuffix("Event"), Event.getString("created_at"), Name)
+            Item(Name, Event.getString("type").removeSuffix("Event"), Event.getString("created_at"), Name, Avatar = Event.getJSONObject("actor").getString("avatar_url"))
         }
 
-    suspend fun FetchRepos(User: String, Token: String) =
-        JSONArray(Request("users/${Check(User)}/repos?sort=updated&per_page=100", Token)).Objects().map { Source ->
-            val Detail = "${Source.Text("language")} ★ ${Source.getInt("stargazers_count")}"
-            Item(Source.getString("name"), Detail.trim(), Source.getString("updated_at"), Source.getString("full_name"), Source.Text("language"))
+    suspend fun FetchRepos(User: String, Token: String) = FetchList("users/${Check(User)}/repos?sort=updated&per_page=100", Token)
+
+    suspend fun FetchList(Path: String, Token: String) = JSONArray(Request(Path, Token)).Objects().map { Source -> Source.ToRepo() }
+
+    suspend fun FetchTrending(Token: String) =
+        JSONObject(Request("search/repositories?q=created:%3E${LocalDate.now().minusDays(7)}&sort=stars&per_page=20", Token))
+        .getJSONArray("items").Objects().map { Source -> Source.ToRepo() }
+
+    suspend fun FetchOrgs(User: String, Token: String) =
+        JSONArray(Request(if (Token.isEmpty()) "users/${Check(User)}/orgs" else "user/orgs", Token)).Objects().map { Org ->
+            val Login = Org.getString("login")
+            Item(Login, Org.Text("description"), "", "https://github.com/$Login", Avatar = Org.getString("avatar_url"))
         }
+
+    suspend fun FetchProjects(Token: String): List<Item> {
+        require(Token.isNotBlank()) {
+            Word.NeedLogin.Say
+        }
+        val Body = JSONObject().put("query", "{viewer{projectsV2(first:20){nodes{title url updatedAt}}}}")
+        return JSONObject(Request("graphql", Token, Method = "POST", Body = Body.toString()))
+            .getJSONObject("data").getJSONObject("viewer").getJSONObject("projectsV2").getJSONArray("nodes").Objects()
+            .map { Entry -> Item(Entry.getString("title"), "Project", Entry.getString("updatedAt"), Entry.getString("url")) }
+    }
+
+    suspend fun FetchCodespaces(Token: String): List<Item> {
+        require(Token.isNotBlank()) {
+            Word.NeedLogin.Say
+        }
+        return JSONObject(Request("user/codespaces", Token)).getJSONArray("codespaces").Objects().map { Space ->
+            val Detail = Space.getJSONObject("repository").getString("full_name") + " · " + Space.getString("state")
+            Item(Space.Text("display_name").ifEmpty { Space.getString("name") }, Detail, Space.getString("last_used_at"), Space.getString("web_url"))
+        }
+    }
+
+    suspend fun Send(Path: String, Token: String, Method: String) {
+        require(".." !in Path) {
+            Word.Failed.Say
+        }
+        Request(Path, Token, Method = Method, Body = if (Method == "GET") null else "")
+    }
+
+    private fun JSONObject.ToRepo() = Item(getString("full_name"), Text("description"), getString("updated_at"), getString("full_name"), Text("language"), getJSONObject("owner").getString("avatar_url"), getInt("stargazers_count"), getInt("forks_count"))
 
     suspend fun FetchProfile(User: String, Token: String): Profile {
         val Source = JSONObject(Request("users/${Check(User)}", Token))
@@ -68,7 +107,7 @@ object GitHubClient {
         }
         return JSONArray(Request("notifications?all=true&per_page=50", Token)).Objects().map { Note ->
             val Name = Note.getJSONObject("repository").getString("full_name")
-            Item(Note.getJSONObject("subject").getString("title"), "$Name · ${Note.getString("reason")}", Note.getString("updated_at"), Name)
+            Item(Note.getJSONObject("subject").getString("title"), "$Name · ${Note.getString("reason")}", Note.getString("updated_at"), Name, Avatar = Note.getJSONObject("repository").getJSONObject("owner").getString("avatar_url"))
         }
     }
 
@@ -146,7 +185,7 @@ object GitHubClient {
     suspend fun FetchRuns(Name: String, Token: String) =
         JSONObject(Request("repos/${Check(Name)}/actions/runs?per_page=10", Token)).getJSONArray("workflow_runs").Objects().map { Run ->
             val Result = Run.Text("conclusion").ifEmpty { Run.getString("status") }
-            Item(Run.getString("display_title"), "${Run.getString("name")} · $Result", Run.getString("updated_at"), "")
+            Item(Run.getString("display_title"), "${Run.getString("name")} · $Result", Run.getString("updated_at"), "${Run.getLong("id")}")
         }
 
     suspend fun CreateIssue(Name: String, Token: String, Title: String) {

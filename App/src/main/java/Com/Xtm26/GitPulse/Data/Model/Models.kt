@@ -2,7 +2,7 @@ package Com.Xtm26.GitPulse.Data.Model
 
 import Com.Xtm26.GitPulse.Core.Lang
 
-data class Item(val Title: String, val Detail: String, val Time: String, val Target: String, val Lang: String = "")
+data class Item(val Title: String, val Detail: String, val Time: String, val Target: String, val Lang: String = "", val Avatar: String = "", val Stars: Int = -1, val Forks: Int = 0)
 
 data class Profile(val Name: String, val Login: String, val Bio: String, val Avatar: String, val Stats: List<Pair<String, Int>>)
 

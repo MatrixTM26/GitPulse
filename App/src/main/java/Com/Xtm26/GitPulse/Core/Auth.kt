@@ -23,7 +23,7 @@ object Auth {
         return Uri.parse("https://github.com/login/oauth/authorize").buildUpon()
             .appendQueryParameter("client_id", BuildConfig.ClientId)
             .appendQueryParameter("redirect_uri", Redirect)
-            .appendQueryParameter("scope", "repo notifications read:user")
+            .appendQueryParameter("scope", "repo notifications read:user read:org read:project codespace")
             .appendQueryParameter("state", State)
             .appendQueryParameter("code_challenge", Challenge)
             .appendQueryParameter("code_challenge_method", "S256")
