@@ -12,15 +12,19 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -58,26 +62,27 @@ fun ItemCard(Entry: Item, OnClick: () -> Unit) {
     val Colors = MaterialTheme.colorScheme
     val Touch = remember { MutableInteractionSource() }
     val Pressed by Touch.collectIsPressedAsState()
-    val Scale by animateFloatAsState(if (Pressed) 0.95f else 1f, spring(0.4f), label = "Press")
-    Card(
-        onClick = OnClick,
-        modifier = Modifier.fillMaxWidth().graphicsLayer {
+    val Scale by animateFloatAsState(if (Pressed) 0.96f else 1f, spring(0.4f), label = "Press")
+    Row(
+        Modifier.graphicsLayer {
             scaleX = Scale
             scaleY = Scale
-        },
-        interactionSource = Touch,
-        shape = RoundedCornerShape(6.dp),
-        colors = CardDefaults.cardColors(containerColor = Colors.surface.copy(alpha = 0.85f)),
-        border = BorderStroke(1.dp, Colors.outlineVariant)
+        }.fillMaxWidth().then(Raised()).clickable(Touch, LocalIndication.current, onClick = OnClick).height(IntrinsicSize.Min),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(4.dp).fillMaxHeight().background(Colors.primary))
+        Row(Modifier.weight(1f).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (Entry.Lang.isNotEmpty()) LangBadge(Entry.Lang)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            else Box(Modifier.size(38.dp).clip(RoundedCornerShape(8.dp)).background(Colors.secondaryContainer), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Code, null, tint = Colors.primary)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(Entry.Title, style = MaterialTheme.typography.titleMedium)
                 Text(Entry.Detail, color = Colors.primary, style = MaterialTheme.typography.bodySmall)
                 if (Entry.Time.isNotEmpty()) Text(DateUtils.getRelativeTimeSpanString(Instant.parse(Entry.Time).toEpochMilli()).toString(), color = Colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
+        Icon(Icons.Outlined.ChevronRight, null, Modifier.padding(end = 8.dp), Colors.onSurfaceVariant)
     }
 }
 

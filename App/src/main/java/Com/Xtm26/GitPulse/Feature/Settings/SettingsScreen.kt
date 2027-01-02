@@ -56,7 +56,7 @@ fun SettingsScreen(Prefs: Store) {
             Text("The token is encrypted with Android Keystore and removed on sign out. The app talks only to GitHub and has no analytics.")
         }
         if (Show("About portfolio contact")) Section("About") {
-            Text("GitPulse 4.0 · Teuku Maulana")
+            Text("GitPulse 5.0 · Teuku Maulana")
             TextButton({ Browse(Context, "https://xtm26.vercel.app") }) {
                 Text("Portfolio")
             }

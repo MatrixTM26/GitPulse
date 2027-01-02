@@ -11,8 +11,10 @@ import Com.Xtm26.GitPulse.Feature.Profile.ProfileScreen
 import Com.Xtm26.GitPulse.Feature.Settings.SettingsScreen
 import Com.Xtm26.GitPulse.Feature.Stats.StatsScreen
 import Com.Xtm26.GitPulse.Ui.Components.Dock
+import Com.Xtm26.GitPulse.Ui.Components.EditorTab
 import Com.Xtm26.GitPulse.Ui.Components.Liquid
 import Com.Xtm26.GitPulse.Ui.Components.Page
+import Com.Xtm26.GitPulse.Ui.Components.StatusBar
 import Com.Xtm26.GitPulse.Ui.Theme.AppTheme
 import android.app.Activity
 import android.content.Context
@@ -31,6 +33,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.LightMode
@@ -104,7 +107,9 @@ fun AppRoot() {
                             if (Nested) IconButton({ Back() }) {
                                 Icon(Icons.Outlined.ArrowBack, "Back")
                             }
-                            Text(Selected.name, Modifier.weight(1f).padding(vertical = 12.dp), style = MaterialTheme.typography.headlineLarge)
+                            Box(Modifier.weight(1f).padding(vertical = 10.dp)) {
+                                EditorTab(Selected.name, Selected.Symbol)
+                            }
                             IconButton({ Reload++ }) {
                                 Icon(Icons.Outlined.Refresh, "Refresh")
                             }
@@ -143,9 +148,12 @@ fun AppRoot() {
                                 }
                             }
                         }
-                        Spacer(Modifier.height(104.dp))
+                        Spacer(Modifier.height(124.dp))
                     }
-                    Dock(Selected, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) {
+                    Box(Modifier.align(Alignment.BottomCenter)) {
+                        StatusBar("@${Prefs.User.Value}" + if (Prefs.Token.Value.isEmpty()) " · Guest" else "", Selected.name)
+                    }
+                    Dock(Selected, Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp)) {
                         Next ->
                         Selected = Next
                         Detail = ""

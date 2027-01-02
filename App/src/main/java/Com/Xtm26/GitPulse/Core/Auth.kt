@@ -11,7 +11,7 @@ import java.security.SecureRandom
 
 object Auth {
     const val Redirect = "gitpulse://auth"
-    const val TokenPage = "https://github.com/settings/tokens/new?scopes=repo,notifications,read:user&description=GitPulse"
+    const val Register = "https://github.com/settings/applications/new?oauth_application[name]=GitPulse&oauth_application[url]=https://xtm26.vercel.app&oauth_application[callback_url]=gitpulse://auth"
     var Callback by mutableStateOf<Uri?>(null)
     val Ready get() = BuildConfig.ClientId.isNotEmpty() && BuildConfig.ClientSecret.isNotEmpty()
 

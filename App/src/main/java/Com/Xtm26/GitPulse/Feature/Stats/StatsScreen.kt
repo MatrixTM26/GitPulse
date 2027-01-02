@@ -5,6 +5,7 @@ import Com.Xtm26.GitPulse.Core.Word
 import Com.Xtm26.GitPulse.Data.Remote.GitHubClient
 import Com.Xtm26.GitPulse.Ui.Components.LangBadge
 import Com.Xtm26.GitPulse.Ui.Components.Loader
+import Com.Xtm26.GitPulse.Ui.Components.Section
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -28,9 +29,15 @@ fun StatsScreen(Prefs: Store, Reload: Int) {
         Report ->
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("${Report.Total} ${Word.Contributions.Say}", style = MaterialTheme.typography.titleLarge)
-            Chart(Report.Weeks)
-            Ranking(Word.ByRepo.Say, Report.ByRepo)
-            Ranking(Word.ByCommit.Say, Report.ByCommit)
+            Section("Commit graph") {
+                Chart(Report.Weeks)
+            }
+            Section("Repositories") {
+                Ranking(Word.ByRepo.Say, Report.ByRepo)
+            }
+            Section("Commits") {
+                Ranking(Word.ByCommit.Say, Report.ByCommit)
+            }
         }
     }
 }

@@ -6,28 +6,24 @@ import Com.Xtm26.GitPulse.Core.Word
 import Com.Xtm26.GitPulse.Data.Remote.GitHubClient
 import Com.Xtm26.GitPulse.R
 import Com.Xtm26.GitPulse.Ui.Components.Browse
+import Com.Xtm26.GitPulse.Ui.Components.Section
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 @Composable
 fun LoginScreen(Prefs: Store) {
     val Context = LocalContext.current
-    val Clipboard = LocalClipboardManager.current
     val Scope = rememberCoroutineScope()
-    var Waiting by rememberSaveable { mutableStateOf(false) }
     var Status by remember { mutableStateOf("") }
 
     fun Finish(Fetch: suspend () -> String) {
@@ -35,7 +31,6 @@ fun LoginScreen(Prefs: Store) {
             runCatching {
                 val Token = Fetch()
                 Prefs.User.Value = GitHubClient.FetchViewer(Token)
-                if (!Auth.Ready) Clipboard.setText(AnnotatedString(""))
                 Prefs.Token.Value = Token
             }.onFailure { Problem -> Status = Problem.message.orEmpty() }
         }
@@ -57,44 +52,22 @@ fun LoginScreen(Prefs: Store) {
     Column(Modifier.widthIn(max = 420.dp).fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
         Image(painterResource(R.drawable.logo), "Logo", Modifier.size(96.dp))
         Text("GitPulse", style = MaterialTheme.typography.headlineLarge)
-        Button(
-            onClick = {
-                Status = ""
-                when {
-                    Auth.Ready -> Browse(Context, Auth.Begin(Prefs))
-                    !Waiting -> {
-                        Waiting = true
-                        Browse(Context, Auth.TokenPage)
-                    } else -> Finish {
-                        val Token = Clipboard.getText()?.text.orEmpty().trim()
-                        require(Token.startsWith("ghp_") || Token.startsWith("github_pat_")) {
-                            Word.NoToken.Say
-                        }
-                        Token
-                    }
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(6.dp)
-        ) {
-            Text(if (!Auth.Ready && Waiting) Word.Paste.Say else Word.SignIn.Say)
-        }
-        if (!Auth.Ready && Waiting) {
-            Text(Word.Hint.Say, style = MaterialTheme.typography.bodySmall)
-            TextButton({ Browse(Context, Auth.TokenPage) }) {
-                Text(Word.OpenGitHub.Say)
+        Section("Get started") {
+            Button(onClick = { Browse(Context, if (Auth.Ready) Auth.Begin(Prefs) else Auth.Register) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(6.dp)) {
+                Text(if (Auth.Ready) Word.SignIn.Say else Word.Setup.Say)
             }
+            OutlinedButton(
+                onClick = {
+                    Prefs.User.Value = "MatrixTM26"
+                    Prefs.Guest.Value = "Yes"
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(6.dp)
+            ) {
+                Text(Word.Guest.Say)
+            }
+            if (!Auth.Ready) Text(Word.NoClient.Say, style = MaterialTheme.typography.bodySmall)
+            if (Status.isNotEmpty()) Text(Status, color = MaterialTheme.colorScheme.error)
         }
-        OutlinedButton(
-            onClick = {
-                Prefs.User.Value = "MatrixTM26"
-                Prefs.Guest.Value = "Yes"
-            },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(6.dp)
-        ) {
-            Text(Word.Guest.Say)
-        }
-        Text(Status, color = MaterialTheme.colorScheme.error)
     }
 }

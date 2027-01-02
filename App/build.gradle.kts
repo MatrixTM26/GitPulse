@@ -15,7 +15,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 4
-        versionName = "4.0"
+        versionName = "5.0"
         buildConfigField("String", "ClientId", "\"${System.getenv("ClientId").orEmpty()}\"")
         buildConfigField("String", "ClientSecret", "\"${System.getenv("ClientSecret").orEmpty()}\"")
     }

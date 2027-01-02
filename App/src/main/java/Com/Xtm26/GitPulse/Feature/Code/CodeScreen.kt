@@ -6,6 +6,7 @@ import Com.Xtm26.GitPulse.Data.Remote.GitHubClient
 import Com.Xtm26.GitPulse.Ui.Components.Confirm
 import Com.Xtm26.GitPulse.Ui.Components.ItemList
 import Com.Xtm26.GitPulse.Ui.Components.Loader
+import Com.Xtm26.GitPulse.Ui.Components.Raised
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,12 +14,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
@@ -145,9 +147,14 @@ fun CodeScreen(Name: String, Path: String, Token: String, Reload: Int, OnOpen: (
 private fun Editor(Path: String, Code: String, OnChange: (String) -> Unit) {
     val Colors = MaterialTheme.colorScheme
     val Dark = Colors.background.luminance() < 0.5f
-    Surface(Modifier.fillMaxSize(), RoundedCornerShape(6.dp), Colors.surface) {
-        Box(Modifier.verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).padding(12.dp)) {
-            BasicTextField(value = Code, onValueChange = OnChange, textStyle = MaterialTheme.typography.bodySmall.copy(color = Colors.onSurface), cursorBrush = SolidColor(Colors.primary), visualTransformation = VisualTransformation { Raw -> TransformedText(Syntax.Paint(Raw.text, Path, Dark), OffsetMapping.Identity) })
+    val Style = MaterialTheme.typography.bodySmall
+    Column(Modifier.fillMaxSize().then(Raised())) {
+        Text(Path.substringAfterLast('/'), Modifier.background(Colors.background).padding(12.dp, 8.dp), color = Colors.primary, style = Style)
+        Row(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+            Text((1..Code.count { Mark -> Mark == '\n' } + 1).joinToString("\n"), Modifier.padding(horizontal = 8.dp), color = Colors.onSurfaceVariant, textAlign = TextAlign.End, style = Style)
+            Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+                BasicTextField(value = Code, onValueChange = OnChange, textStyle = Style.copy(color = Colors.onSurface), cursorBrush = SolidColor(Colors.primary), visualTransformation = VisualTransformation { Raw -> TransformedText(Syntax.Paint(Raw.text, Path, Dark), OffsetMapping.Identity) })
+            }
         }
     }
 }
