@@ -4,8 +4,10 @@ import Com.Xtm26.GitPulse.Core.Word
 import Com.Xtm26.GitPulse.Data.Remote.GitHubClient
 import Com.Xtm26.GitPulse.Ui.Components.Browse
 import Com.Xtm26.GitPulse.Ui.Components.Confirm
+import Com.Xtm26.GitPulse.Ui.Components.Filters
 import Com.Xtm26.GitPulse.Ui.Components.ItemCard
 import Com.Xtm26.GitPulse.Ui.Components.Loader
+import Com.Xtm26.GitPulse.Ui.Components.Markdown
 import Com.Xtm26.GitPulse.Ui.Components.Section
 import Com.Xtm26.GitPulse.Ui.Components.Stat
 import androidx.compose.foundation.layout.*
@@ -28,6 +30,7 @@ fun DetailScreen(Name: String, Token: String, Reload: Int, OnBrowse: () -> Unit)
     var Title by remember { mutableStateOf("") }
     var Closing by remember { mutableStateOf("") }
     var Status by remember { mutableStateOf("") }
+    var Author by remember { mutableStateOf("") }
 
     fun Act(Task: suspend () -> Unit) {
         Scope.launch {
@@ -73,11 +76,22 @@ fun DetailScreen(Name: String, Token: String, Reload: Int, OnBrowse: () -> Unit)
                     }
                 }
             }
+            Section("Workflows", false) {
+                Loader(listOf(Name, Reload), { GitHubClient.FetchRuns(Name, Token) }) {
+                    Runs ->
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Runs.forEach { Run -> ItemCard(Run) {} }
+                    }
+                }
+            }
             Section("Commits", false) {
-                Source.Commits.forEach { Commit -> ItemCard(Commit) {} }
+                Filters("Author", Source.Commits.map { Commit -> Commit.Detail }.distinct(), Author) {
+                    Next -> Author = Next
+                }
+                Source.Commits.filter { Commit -> Author.isEmpty() || Commit.Detail == Author }.forEach { Commit -> ItemCard(Commit) {} }
             }
             Section("Readme", false) {
-                Text(Source.Readme, style = MaterialTheme.typography.bodySmall)
+                Markdown(Source.Readme)
             }
         }
     }

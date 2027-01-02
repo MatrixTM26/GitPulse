@@ -3,28 +3,21 @@ package Com.Xtm26.GitPulse.Ui.Components
 import Com.Xtm26.GitPulse.Core.Lang
 import Com.Xtm26.GitPulse.Core.Word
 import Com.Xtm26.GitPulse.Data.Model.Item
+import android.content.Context
 import android.text.format.DateUtils
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,8 +26,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import coil.decode.SvgDecoder
+import coil.request.ImageRequest
 import java.time.Instant
 
 @Composable
@@ -60,43 +56,25 @@ fun <T> Loader(Key: Any, Load: suspend () -> T, Content: @Composable (T) -> Unit
 @Composable
 fun ItemCard(Entry: Item, OnClick: () -> Unit) {
     val Colors = MaterialTheme.colorScheme
-    val Touch = remember { MutableInteractionSource() }
-    val Pressed by Touch.collectIsPressedAsState()
-    val Scale by animateFloatAsState(if (Pressed) 0.96f else 1f, spring(0.4f), label = "Press")
-    Row(
-        Modifier.graphicsLayer {
-            scaleX = Scale
-            scaleY = Scale
-        }.fillMaxWidth().then(Raised()).clickable(Touch, LocalIndication.current, onClick = OnClick).height(IntrinsicSize.Min),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.width(4.dp).fillMaxHeight().background(Colors.primary))
-        Row(Modifier.weight(1f).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (Entry.Lang.isNotEmpty()) LangBadge(Entry.Lang)
-            else Box(Modifier.size(38.dp).clip(RoundedCornerShape(8.dp)).background(Colors.secondaryContainer), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Code, null, tint = Colors.primary)
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(Entry.Title, style = MaterialTheme.typography.titleMedium)
-                Text(Entry.Detail, color = Colors.primary, style = MaterialTheme.typography.bodySmall)
-                if (Entry.Time.isNotEmpty()) Text(DateUtils.getRelativeTimeSpanString(Instant.parse(Entry.Time).toEpochMilli()).toString(), color = Colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            }
+    Row(Modifier.fillMaxWidth().then(Raised()).clickable(onClick = OnClick).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (Entry.Lang.isNotEmpty()) LangBadge(Entry.Lang)
+        Column(Modifier.weight(1f)) {
+            Text(Entry.Title, style = MaterialTheme.typography.titleMedium)
+            val Time = if (Entry.Time.isEmpty()) "" else " · " + DateUtils.getRelativeTimeSpanString(Instant.parse(Entry.Time).toEpochMilli())
+            Text(Entry.Detail + Time, color = Colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
-        Icon(Icons.Outlined.ChevronRight, null, Modifier.padding(end = 8.dp), Colors.onSurfaceVariant)
     }
 }
 
 @Composable
 fun LangBadge(Name: String) {
-    val Shade = mapOf("Kotlin" to 0xFF8250DF, "Java" to 0xFFB07219, "JavaScript" to 0xFF9A7D0A, "TypeScript" to 0xFF3178C6, "Python" to 0xFF3572A5, "Go" to 0xFF007D9C, "Rust" to 0xFFA0522D, "C++" to 0xFFD63B6B, "Shell" to 0xFF3F7D20, "HTML" to 0xFFE34C26, "CSS" to 0xFF663399, "Svelte" to 0xFFD63A00)[Name] ?: 0xFF59636E
-    val Short = when (Name) {
-        "JavaScript" -> "JS"
-        "TypeScript" -> "TS"
-        "Kotlin" -> "Kt"
-        else -> Name.take(2)
+    val Context = LocalContext.current
+    val File = (if (Name == "C++") "Cpp" else Name) + ".svg"
+    val Known = remember(Name) {
+        File in Context.assets.list("Lang").orEmpty()
     }
-    Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Color(Shade)), contentAlignment = Alignment.Center) {
-        Text(Short, color = Color.White, style = MaterialTheme.typography.labelLarge)
+    Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFF6F8FA)), contentAlignment = Alignment.Center) {
+        if (Known) AsyncImage(ImageRequest.Builder(Context).data("file:///android_asset/Lang/$File").decoderFactory(SvgDecoder.Factory()).build(), Name, Modifier.size(24.dp)) else Text(Name.take(2), color = Color.Black)
     }
 }
 

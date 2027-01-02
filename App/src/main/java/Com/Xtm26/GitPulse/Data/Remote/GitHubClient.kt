@@ -143,6 +143,12 @@ object GitHubClient {
             Item(Issue.getString("title"), "#$Number", Issue.getString("updated_at"), "$Number")
         }
 
+    suspend fun FetchRuns(Name: String, Token: String) =
+        JSONObject(Request("repos/${Check(Name)}/actions/runs?per_page=10", Token)).getJSONArray("workflow_runs").Objects().map { Run ->
+            val Result = Run.Text("conclusion").ifEmpty { Run.getString("status") }
+            Item(Run.getString("display_title"), "${Run.getString("name")} · $Result", Run.getString("updated_at"), "")
+        }
+
     suspend fun CreateIssue(Name: String, Token: String, Title: String) {
         Request("repos/${Check(Name)}/issues", Token, Method = "POST", Body = JSONObject().put("title", Title).toString())
     }

@@ -3,6 +3,7 @@ package Com.Xtm26.GitPulse.Feature.Settings
 import Com.Xtm26.GitPulse.Core.Store
 import Com.Xtm26.GitPulse.Core.ThemeMode
 import Com.Xtm26.GitPulse.Core.Word
+import Com.Xtm26.GitPulse.Feature.Profile.ProfileScreen
 import Com.Xtm26.GitPulse.R
 import Com.Xtm26.GitPulse.Ui.Components.Browse
 import Com.Xtm26.GitPulse.Ui.Components.Section
@@ -29,6 +30,7 @@ fun SettingsScreen(Prefs: Store) {
     fun Show(Keys: String) = Keys.contains(Query.trim(), ignoreCase = true)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ProfileScreen(Prefs, 0)
         OutlinedTextField(Query, { Next -> Query = Next }, Modifier.fillMaxWidth(), placeholder = { Text("Search settings") }, singleLine = true)
         if (Show("Account logout")) Section("Account") {
             if (Prefs.Token.Value.isNotEmpty()) Text("@${Prefs.User.Value}")

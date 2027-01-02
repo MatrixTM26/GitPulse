@@ -2,19 +2,15 @@ package Com.Xtm26.GitPulse.Ui.Navigation
 
 import Com.Xtm26.GitPulse.Core.Lang
 import Com.Xtm26.GitPulse.Core.Store
-import Com.Xtm26.GitPulse.Data.Model.Profile
 import Com.Xtm26.GitPulse.Feature.Code.CodeScreen
 import Com.Xtm26.GitPulse.Feature.Detail.DetailScreen
 import Com.Xtm26.GitPulse.Feature.Feed.FeedScreen
 import Com.Xtm26.GitPulse.Feature.Login.LoginScreen
-import Com.Xtm26.GitPulse.Feature.Profile.ProfileScreen
 import Com.Xtm26.GitPulse.Feature.Settings.SettingsScreen
 import Com.Xtm26.GitPulse.Feature.Stats.StatsScreen
 import Com.Xtm26.GitPulse.Ui.Components.Dock
 import Com.Xtm26.GitPulse.Ui.Components.EditorTab
-import Com.Xtm26.GitPulse.Ui.Components.Liquid
 import Com.Xtm26.GitPulse.Ui.Components.Page
-import Com.Xtm26.GitPulse.Ui.Components.StatusBar
 import Com.Xtm26.GitPulse.Ui.Theme.AppTheme
 import android.app.Activity
 import android.content.Context
@@ -92,7 +88,6 @@ fun AppRoot() {
 
     AppTheme(Dark, Prefs.Typeface.Value == "System") {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Liquid()
             Box(Modifier.safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
                 if (!Prefs.Active) {
                     SideEffect {
@@ -108,7 +103,7 @@ fun AppRoot() {
                                 Icon(Icons.Outlined.ArrowBack, "Back")
                             }
                             Box(Modifier.weight(1f).padding(vertical = 10.dp)) {
-                                EditorTab(Selected.name, Selected.Symbol)
+                                EditorTab(Selected.name)
                             }
                             IconButton({ Reload++ }) {
                                 Icon(Icons.Outlined.Refresh, "Refresh")
@@ -140,7 +135,6 @@ fun AppRoot() {
                                 Target.Name.isNotEmpty() -> DetailScreen(Target.Name, Prefs.Token.Value, Reload) {
                                     Path = ""
                                 }
-                                Target.Tab == Page.Profile -> ProfileScreen(Prefs, Reload)
                                 Target.Tab == Page.Stats -> StatsScreen(Prefs, Reload)
                                 Target.Tab == Page.Settings -> SettingsScreen(Prefs)
                                 else -> FeedScreen(Prefs, Target.Tab, Reload) {
@@ -148,12 +142,9 @@ fun AppRoot() {
                                 }
                             }
                         }
-                        Spacer(Modifier.height(124.dp))
+                        Spacer(Modifier.height(64.dp))
                     }
-                    Box(Modifier.align(Alignment.BottomCenter)) {
-                        StatusBar("@${Prefs.User.Value}" + if (Prefs.Token.Value.isEmpty()) " · Guest" else "", Selected.name)
-                    }
-                    Dock(Selected, Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp)) {
+                    Dock(Selected, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) {
                         Next ->
                         Selected = Next
                         Detail = ""

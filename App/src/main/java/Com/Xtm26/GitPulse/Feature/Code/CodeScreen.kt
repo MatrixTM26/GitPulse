@@ -6,6 +6,7 @@ import Com.Xtm26.GitPulse.Data.Remote.GitHubClient
 import Com.Xtm26.GitPulse.Ui.Components.Confirm
 import Com.Xtm26.GitPulse.Ui.Components.ItemList
 import Com.Xtm26.GitPulse.Ui.Components.Loader
+import Com.Xtm26.GitPulse.Ui.Components.Markdown
 import Com.Xtm26.GitPulse.Ui.Components.Raised
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +25,8 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Redo
+import androidx.compose.material.icons.outlined.Undo
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -148,12 +151,58 @@ private fun Editor(Path: String, Code: String, OnChange: (String) -> Unit) {
     val Colors = MaterialTheme.colorScheme
     val Dark = Colors.background.luminance() < 0.5f
     val Style = MaterialTheme.typography.bodySmall
+    var Past by remember(Path) {
+        mutableStateOf(listOf<String>())
+    }
+    var Future by remember(Path) {
+        mutableStateOf(listOf<String>())
+    }
+    var Viewing by remember(Path) {
+        mutableStateOf(true)
+    }
     Column(Modifier.fillMaxSize().then(Raised())) {
-        Text(Path.substringAfterLast('/'), Modifier.background(Colors.background).padding(12.dp, 8.dp), color = Colors.primary, style = Style)
-        Row(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth().background(Colors.surfaceVariant).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(Path.substringAfterLast('/'), Modifier.weight(1f), style = Style)
+            IconButton({
+                Future = Future + Code
+                OnChange(Past.last())
+                Past = Past.dropLast(1)
+            }, enabled = Past.isNotEmpty()) {
+                Icon(Icons.Outlined.Undo, "Undo")
+            }
+            IconButton({
+                Past = Past + Code
+                OnChange(Future.last())
+                Future = Future.dropLast(1)
+            }, enabled = Future.isNotEmpty()) {
+                Icon(Icons.Outlined.Redo, "Redo")
+            }
+            TextButton({ Viewing = !Viewing }) {
+                Text(if (Viewing) "Edit" else "View")
+            }
+        }
+        if (Viewing && Path.endsWith(".md", true)) {
+            Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
+                Markdown(Code)
+            }
+        } else Row(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
             Text((1..Code.count { Mark -> Mark == '\n' } + 1).joinToString("\n"), Modifier.padding(horizontal = 8.dp), color = Colors.onSurfaceVariant, textAlign = TextAlign.End, style = Style)
             Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
-                BasicTextField(value = Code, onValueChange = OnChange, textStyle = Style.copy(color = Colors.onSurface), cursorBrush = SolidColor(Colors.primary), visualTransformation = VisualTransformation { Raw -> TransformedText(Syntax.Paint(Raw.text, Path, Dark), OffsetMapping.Identity) })
+                BasicTextField(
+                    value = Code,
+                    onValueChange = {
+                        Next ->
+                        if (Next != Code) {
+                            Past = (Past + Code).takeLast(100)
+                            Future = emptyList()
+                            OnChange(Next)
+                        }
+                    },
+                    readOnly = Viewing,
+                    textStyle = Style.copy(color = Colors.onSurface),
+                    cursorBrush = SolidColor(Colors.primary),
+                    visualTransformation = VisualTransformation { Raw -> TransformedText(Syntax.Paint(Raw.text, Path, Dark), OffsetMapping.Identity) }
+                )
             }
         }
     }
